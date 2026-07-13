@@ -10,18 +10,16 @@ Christine Solnon: LAD2025, a Constraint-Based Solver for the Subgraph Isomorphis
 
 ## Content
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+* Makefile
+* src: all source files
+* README
+* pattern.txt: example of pattern graph
+* target.txt: example of target graph
 
-```
-cd existing_repo
-git remote add origin https://gitlab.inria.fr/csolnon/lad.git
-git branch -M main
-git push -uf origin main
-```
 
 ## Usage
 
+ ```
   -p FILE  Input pattern graph (mandatory)
   -t FILE  Input target graph (mandatory)
   -s INT   Set time limit in seconds; default=100
@@ -32,14 +30,14 @@ git push -uf origin main
   -r FLOAT Ratio used to increase the limit after each restart; default=1.1
   -v       Print solutions
   -vv      Be verbose
-
+```
 
 ## Graph format
 
 Pattern and target graphs should be defined in two text files. The format of these files is defined as follows:
-- The first line only contains the number n of vertices.
-- Each following line gives, for each vertex i, the number of successors of i followed by the list of successors of i.
-- Nodes must be numbered from 0 and, if there is an edge from i to j and an edge from j to i, then j must be a successor of i and i must be a successor of j.
+* The first line only contains the number n of vertices.
+* Each following line gives, for each vertex i, the number of successors of i followed by the list of successors of i.
+* Nodes must be numbered from 0 and, if there is an edge from i to j and an edge from j to i, then j must be a successor of i and i must be a successor of j.
 
 For example, the adjacency matrix of the graph defined in file 'pattern.txt' is:
    0  1  2  3  4

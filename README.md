@@ -47,5 +47,5 @@ Pattern and target graphs should be defined in two text files. The format of the
 ## Authors and acknowledgment
 
 LAD is implemented by Christine Solnon. Many thanks to Donald E. Knuth and Yves Deville for enriching discussions.
-Show your appreciation to those who have contributed to the project.
+
 

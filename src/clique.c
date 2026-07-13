@@ -1,3 +1,6 @@
+// This software has been written by Christine Solnon.
+// It is distributed under the CeCILL-B FREE SOFTWARE LICENSE
+// see http://www.cecill.info/licences/Licence_CeCILL-B_V1-en.html for more details
 
 void rewardClique(int i, int* tab, int* label, int* elabel, Tgraph* g){
     // tab[0..i-1] contains vertices of a clique of g

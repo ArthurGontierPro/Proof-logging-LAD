@@ -5,5 +5,5 @@ test:main
 	@echo "Test: subgraph isomorphism"
 	./main -p pattern.txt -t target.txt  
 
-main:main.c allDiff.c graph.c lad.c domains.c clique.c heuristic.c nogoods.c random.c sparseSet.c
-	$(CC) $(CFLAGS) main.c -o $@
+main:src/main.c src/allDiff.c src/graph.c src/lad.c src/domains.c src/clique.c src/heuristic.c src/nogoods.c src/random.c src/sparseSet.c
+	$(CC) $(CFLAGS) src/main.c -o $@

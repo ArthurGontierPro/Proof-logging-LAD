@@ -1,3 +1,7 @@
+// This software has been written by Christine Solnon.
+// It is distributed under the CeCILL-B FREE SOFTWARE LICENSE
+// see http://www.cecill.info/licences/Licence_CeCILL-B_V1-en.html for more details
+
 bool pos(int i, int j){
     // return true if decision at position j in branch i is positive
     return branch[i].val[j] >= 0;

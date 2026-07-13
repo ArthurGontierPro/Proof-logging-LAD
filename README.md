@@ -1,12 +1,11 @@
-# LAD
+# LAD2025, a Constraint-Based Solver for the Subgraph Isomorphism Problem
 
+LAD is a program (in C) for solving the subgraph isomorphism problem, the goal of which is to decide if there exists a copy of a pattern graph in a target graph. It is distributed under the [CeCILL-B FREE SOFTWARE LICENSE](http://www.cecill.info/licences/Licence_CeCILL-B_V1-en.html).
 
+## Reference
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Christine Solnon: LAD2025, a Constraint-Based Solver for the Subgraph Isomorphism Problem, Artificial Intelligence, 352:104474, March 2026
+Paper (pdf)  ScienceDirect
 
 ## Add your files
 

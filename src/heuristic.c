@@ -1,3 +1,7 @@
+// This software has been written by Christine Solnon.
+// It is distributed under the CeCILL-B FREE SOFTWARE LICENSE
+// see http://www.cecill.info/licences/Licence_CeCILL-B_V1-en.html for more details
+
 void prob(int* src, int n, int* dest){
     // dest[0..n-1] is a permutation of src[0..n-1] such that the probability that src[i] is before src[j] in dest is defined by p2[Gt->nbAdj[i]] and p2[Gt->nbAdj[j]]
     int cand[n];

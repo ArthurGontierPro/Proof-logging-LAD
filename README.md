@@ -46,6 +46,6 @@ Pattern and target graphs should be defined in two text files. The format of the
 
 ## Authors and acknowledgment
 
-LAD is implemented by Christine Solnon. Many thanks to Donald E. Knuth and Yves Deville for enriching discussions.
+LAD is implemented by Christine Solnon. Many thanks to Donald E. Knuth, Yves Deville, and Ciaran McCreesh for enriching discussions.
 
 

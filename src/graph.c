@@ -107,14 +107,5 @@ int firstGreaterSucc(int i, Tgraph* g){
     return -g->edgeId[i][ii]-1;
 }
 
-int firstGreaterSucc2(int i, int j, Tgraph* g){
-    // returns the index in g->adj[i] of the first vertex greater than j (or -1 if no such vertex exists)
-    int jj=j+1;
-    if (jj>=g->nbVertices) return -1;
-    if (g->edgeId[i][jj]>=0) return -g->edgeId[i][j]-1;
-    if (g->edgeId[i][jj]<-g->nbVertices) return -1;
-    return -g->edgeId[i][jj]-1;
-}
-
 
 

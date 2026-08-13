@@ -17,7 +17,6 @@ int cmp(const void * a, const void * b) {
     return (*(int*)a - *(int*)b);
 }
 
-
 Tgraph* createGraph(char* fileName){
 	// reads data in fileName and create the corresponding graph
 	
@@ -44,6 +43,9 @@ Tgraph* createGraph(char* fileName){
     graph->maxDegree = 0;
     graph->nbEdges = 0;
     graph->isClique = true;
+    int used[graph->nbVertices];
+    memset(used, 0, graph->nbVertices*sizeof(int));
+    int time = 0;
 	for (i=0; i<graph->nbVertices; i++){
 		// read degree of vertex i
 		if ((fscanf(fd,"%d",&(graph->nbAdj[i])) != 1) || (graph->nbAdj[i] < 0) || (graph->nbAdj[i]>=graph->nbVertices) || (feof(fd))) {
@@ -53,6 +55,7 @@ Tgraph* createGraph(char* fileName){
 		}
         graph->adj[i] = (int*)malloc(graph->nbAdj[i]*sizeof(int));
         bool sorted=true;
+        time++;
         for (j=0; j<graph->nbAdj[i]; j++){
 			// read jth successor of i
 			if ((fscanf(fd,"%d",&(graph->adj[i][j])) != 1) || (graph->adj[i][j]<0) || (graph->adj[i][j]>=graph->nbVertices) || (feof(fd))){
@@ -60,12 +63,19 @@ Tgraph* createGraph(char* fileName){
 					   fileName, j, i, graph->adj[i][j], graph->nbVertices);
 				exit(1);
 			}
+            if (used[graph->adj[i][j]] == time){ // duplicate edge
+                j--;
+                graph->nbAdj[i]--;
+                continue;
+            }
+            used[graph->adj[i][j]] = time;
             if (i == graph->adj[i][j]){ // The edge is a loop
                 graph->isLoop[i] = true;
                 graph->nbAdj[i]--;
                 j--;
+                continue;
             }
-            else if (j>0 && graph->adj[i][j]<graph->adj[i][j-1]) sorted=false;
+            if (j>0 && graph->adj[i][j]<graph->adj[i][j-1]) sorted=false;
         }
         if (graph->nbAdj[i] > graph->maxDegree)
             graph->maxDegree = graph->nbAdj[i];

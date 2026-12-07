@@ -377,6 +377,7 @@ bool initDomains(){
 
 bool filterMaxClique(){
     // remove from dom[u] every target vertex v such that u belongs to a larger clique than v
+    if (cliqueLevel==0) return true; // -c 0: no clique filtering
     if (cliqueLevel<origCliqueLevel) return true; // there is no clique larger than 2+cliqueLevel in Gp
     int max = 0;
     int pmaxClique[Gp->nbVertices];

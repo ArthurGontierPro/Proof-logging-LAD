@@ -41,6 +41,7 @@ typedef struct{
 bool firstSol;        // true if search stop at first solution; false if search for all solutions
 char verbose;         // level of verbosity (from 0 to 2)
 int timeLimit;        // time limit
+bool cliqueDetection = true; // false (-n) to solve clique patterns and targets like any other graph
 int cliqueLevel;      // 0=no clique computation; i=computation of cliques of order i+2
 int nbMaxFail;        // cutoff limit for restarting search
 float ratio;          // ratio of the geometric progression used for increasing nbMaxFail
@@ -94,6 +95,7 @@ int* alpha; // for 0<=i<nbBranches, for 0<=j<alpha[i], the jth decision in branc
 int* beta; // for 0<=i<nbBranches, for alpha[i]<j<beta[i], the jth decision in branch[i] is satisfied
 
 #include "graph.c"
+#include "proof.c"
 #include "clique.c"
 #include "domains.c"
 #include "allDiff.c"
@@ -141,7 +143,7 @@ void printSolution(){
 }
 
 void checkSolution(){
-    if (Gt->isClique || Gp->isClique) return; // treated as special cases in clique.c
+    if (cliqueDetection && (Gt->isClique || Gp->isClique)) return; // treated as special cases in clique.c
     // check that the current solution is correct (to be used when debugging...)
     for (int u=0; u<Gp->nbVertices; u++){
         for (int i=0; i<Gp->nbAdj[u]; i++){
@@ -164,6 +166,8 @@ bool solve(int level){
 
     if (unassigned->nb == 0){// All vertices are matched => Solution found
         nbSol++;
+        if (nbSol == 1 || !firstSol) proofSolution();
+        if (!firstSol) proofRefute("leaf"); // this solution is now excluded
         if (verbose >= 1) printSolution();
         resetToFilter();
         return true;
@@ -198,8 +202,10 @@ bool solve(int level){
     // branch on nextVar=v, for every target node v in val
     for(i=0; i<nbVal[nextVar] && (!firstSol || !nbSol); i++){
         v = val[i];
+        proofPush(nextVar, v);
         if (verbose == 2) printf("Create search node %d=%d\n",nextVar,v);
         if (!assign(nextVar, v) || (!FC && !filter()) || !propagateNoGoods()){
+            proofRefute("leaf");
             if (verbose == 2) printf("Inconsistency detected while matching %d to %d\n",nextVar,v);
             nbNodes++;
             nbFail++;
@@ -229,6 +235,7 @@ bool solve(int level){
             return false;
         }
         if (verbose == 2) printf("End of search node %d=%d\n",nextVar,v);
+        proofPop();
 
         if (i < nbVal[nextVar]-1){ // restore domains, alpha and beta
             unassigned->nb = nbUnassigned;
@@ -239,6 +246,7 @@ bool solve(int level){
             memcpy(beta, saveBeta, nbBranches*sizeof(int));
         }
     }
+    proofRefute("node"); // does nothing once the wanted solution has been written
     return true;
 }
 
@@ -295,6 +303,9 @@ void usage(int status){
     printf("  -r FLOAT Ratio used to increase the limit after each restart (default: 1.1)\n");
  	printf("  -v       Print solutions (default: only number of solutions)\n");
 	printf("  -vv      Be verbose\n");
+    printf("  -n       Do not treat clique patterns and targets as special cases\n");
+    printf("  -P FILE  Write a VeriPB proof to FILE (needs -c 0 -n)\n");
+    printf("  -O FILE  Write the pseudo-Boolean model the proof refers to to FILE\n");
 	exit(status);
 }
 
@@ -303,7 +314,7 @@ void parse(char* fileNameGp, char* fileNameGt, char* argv[], int argc){
     // return false if an error occurs; true otherwise
     char ch;
     extern char* optarg;
-    while ( (ch = getopt(argc, argv, "vas:p:t:l:c:r:f:"))!=-1 ) {
+    while ( (ch = getopt(argc, argv, "vans:p:t:l:c:r:f:P:O:"))!=-1 ) {
         switch(ch) {
             case 'f': filteringLevel=atoi(optarg); break;
             case 'c': cliqueLevel=atoi(optarg); break;
@@ -311,6 +322,9 @@ void parse(char* fileNameGp, char* fileNameGt, char* argv[], int argc){
             case 'r': ratio=atof(optarg); break;
             case 'v': verbose++; break;
             case 'a': firstSol=false; break;
+            case 'n': cliqueDetection=false; break;
+            case 'P': provePath=optarg; break;
+            case 'O': opbPath=optarg; break;
             case 's': timeLimit=atoi(optarg); break;
             case 'p': strncpy(fileNameGp, optarg, 254); break;
             case 't': strncpy(fileNameGt, optarg, 254); break;
@@ -343,8 +357,22 @@ void printStats(bool timeout){
     exit(0);
 }
 
+void checkProofLogging(){
+    // with -P, refuse what the proof does not cover rather than write a wrong proof
+    if (!provePath) return;
+    if (!isSymmetric(Gp) || !isSymmetric(Gt)) proofFatal("directed graphs are not supported");
+    if (cliqueLevel > 0) proofFatal("clique filtering is not logged, use -c 0");
+    if (cliqueDetection && (Gp->isClique || Gt->isClique))
+        proofFatal("the special cases of cliques are not logged, use -n");
+    if (!firstSol)
+        for (int u=0; u<Gp->nbVertices; u++)
+            if (Gp->nbAdj[u]==0 && !Gp->isLoop[u])
+                proofFatal("enumeration with isolated pattern vertices is not logged");
+}
+
 void alarmHandler(int sigNum){
     // catch alarm signal when the time limit is reached
+    if (proofFile) unlink(provePath); // an unfinished proof proves nothing
     printStats(true);
 }
 
@@ -392,19 +420,25 @@ int main(int argc, char* argv[]){
 		printf("Pattern graph:\n"); printGraph(Gp);
 		printf("Target graph:\n"); printGraph(Gt);
 	}
-    if ((Gp->nbVertices > Gt->nbVertices) || (Gp->maxDegree > Gt->maxDegree) || (Gp->nbEdges > Gt->nbEdges))
+    checkProofLogging();
+    proofOpb(); // before any exit: the model depends on the graphs only
+    proofStart();
+    if ((Gp->nbVertices > Gt->nbVertices) || (Gp->maxDegree > Gt->maxDegree) || (Gp->nbEdges > Gt->nbEdges)){
+        proofBailout();
         printStats(false);
-    if (Gt->isClique){ // special case where Gt is a clique
+    }
+    if (cliqueDetection && Gt->isClique){ // special case where Gt is a clique
         cliqueTarget();
         printStats(false);
     }
-    if (Gp->isClique){ // special case where Gp is a clique
+    if (cliqueDetection && Gp->isClique){ // special case where Gp is a clique
         cliquePattern();
         printStats(false);
     }
     initGlobalVar();
     if (!initDomains()){ // inconsistency detected during the initialisation of domains
         nbFail++;
+        proofRootFail();
         printStats(false);
     }
     if (filteringLevel == 2){ // set FC depending on graph densities
@@ -425,18 +459,23 @@ int main(int argc, char* argv[]){
     // Ensure the DC of GAD and assign all vertices with singleton domains
     for (int u=0; u<Gp->nbVertices; u++){
         if (!isIn(u,unassigned)) continue;
-        if (!augmentingPath(u, Gt->nbVertices) ||
+        bool matched = augmentingPath(u, Gt->nbVertices);
+        if (!matched) proofAllDiffFail(u);
+        if (!matched ||
             (dom[u].nb == 1 && isIn(u,unassigned) && !matchVertex(u))){
             nbFail++;
+            proofRootFail();
             printStats(false);
         }
     }
     if (!FC && !filter()){ // Ensure the DC of LAD constraints
         nbFail++;
+        proofRootFail();
         printStats(false);
     }
     if (!filterMaxClique() || (!FC && !filter())){
         nbFail++;
+        proofRootFail();
         printStats(false);
     }
     if (verbose >= 2) printDomains();
@@ -451,9 +490,12 @@ int main(int argc, char* argv[]){
     initRestartVar();
     while (true){ // restart search
         activeBranches->nb = nbBranches;
-        if (solve(0))
+        if (solve(0)){
+            proofFinish();
             printStats(false); // search completed -> no need to restart
+        }
         // new restart
+        proofRestart(&branch[nbBranches]);
         // update currentNbFail and nbMaxFail wrt a geometric progression
         currentNbFail *= ratio;
         nbMaxFail += currentNbFail;
@@ -467,8 +509,10 @@ int main(int argc, char* argv[]){
         saveAlpha[nbBranches] = 0;
         if (neg(nbBranches, 0)){
              while (saveAlpha[nbBranches]<branch[nbBranches].size && neg(nbBranches, saveAlpha[nbBranches])){
-                if (!satisfyNeg(nbBranches, saveAlpha[nbBranches]))
+                if (!satisfyNeg(nbBranches, saveAlpha[nbBranches])){
+                    proofRootFail();
                     printStats(false);
+                }
                 saveAlpha[nbBranches]++;
             }
             saveNbUnassigned=unassigned->nb;

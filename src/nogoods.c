@@ -93,6 +93,7 @@ bool propagateBranch(int i){
                 int uu=branch[i].var[alpha[i]];
                 int vv=branch[i].val[alpha[i]];
                 // remove vv from dom[uu] because if uu=vv then the domain of u will be emptied
+                proofNogoodElim(uu, vv);
                 if (dom[uu].nb==1 || !filterValue(uu, vv) || (dom[uu].nb==1 && !matchVertex(uu)))
                     return false;
                 alpha[i]=branch[i].size;

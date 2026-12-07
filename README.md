@@ -17,6 +17,8 @@ Christine Solnon: LAD2025, a Constraint-Based Solver for the Subgraph Isomorphis
 * Makefile
 * src: all source files
 * README
+* PROOF.md: how to check the proofs written with -P
+* proof: scripts and test instances for the proofs
 * pattern.txt: example of pattern graph
 * target.txt: example of target graph
 
@@ -34,6 +36,9 @@ Christine Solnon: LAD2025, a Constraint-Based Solver for the Subgraph Isomorphis
   -r FLOAT Ratio used to increase the limit after each restart; default=1.1
   -v       Print solutions
   -vv      Be verbose
+  -n       Do not treat clique patterns and targets as special cases
+  -P FILE  Write a VeriPB proof to FILE (needs -c 0 -n, see PROOF.md)
+  -O FILE  Write the pseudo-Boolean model the proof refers to to FILE
 ```
 
 ## Graph format

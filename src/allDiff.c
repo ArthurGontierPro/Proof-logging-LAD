@@ -160,6 +160,10 @@ bool ensureGACallDiff(){
 	//                return false if an inconsistency is detected; true otherwise
 	int u, v, i, j, oldNbVal, nbToMatch;
 	int numV[Gt->nbVertices+1], numU[Gp->nbVertices], toMatch[Gp->nbVertices];
+    // tarjan numbers only the vertices it reaches; the proof reads the others too
+    for (i=0; i<=Gt->nbVertices; i++) numV[i]=0;
+    for (i=0; i<Gp->nbVertices; i++) numU[i]=0;
+    proofGacStart();
     int nbSCC=tarjan(Gp->nbVertices,Gt->nbVertices,numU,numV);
     if (nbSCC==1 || (nbSCC==2 && Gp->nbVertices==Gt->nbVertices)) return true;
 	// remove v from D[u] if u and v are not in the same SCC and gmate[u] != v
@@ -170,6 +174,7 @@ bool ensureGACallDiff(){
 		for (i=0; i<dom[u].nb; i++){
 			v=dom[u].val[i]; // v in D(u)
             if ((mark3[u] < tmark3 || numV[v]!=numU[u]) && (pmate[u]!=v)){
+                proofAllDiffHall(v, numU, numV);
                 if (dom[u].nb==1 || !filterValue(u,v)) return false;
                 i--;
             }

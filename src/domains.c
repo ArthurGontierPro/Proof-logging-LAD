@@ -64,7 +64,11 @@ bool filterValue(int u, int v){
     // remove v from the domain of u
     removeValue(v, &(dom[u]));
     // update global matchings that support the global all different constraint
-    if (pmate[u] == v) return augmentingPath(u, Gt->nbVertices);
+    if (pmate[u] == v){
+        bool ok = augmentingPath(u, Gt->nbVertices);
+        if (!ok) proofAllDiffFail(u);
+        return ok;
+    }
     return true;
 }
 
@@ -99,17 +103,22 @@ bool matchVertices(int nb, int* toBeMatched){
                     }
                 }
                 else if (Gp2[u][u2]>Gt2[v][v2]){
+                    proofPath2Pairwise(u, v, u2, v2);
                     if (!FC) weight[u] += 1;
                     return false;
                 }
                 continue;
             }
             // There are more than 1 value in dom[u2]
-            if (isIn(v, &(dom[u2])) && (!filterValue(u2,v))) return false;
+            if (isIn(v, &(dom[u2]))){
+                proofAssignElim(u, v, u2, v, 0);
+                if (!filterValue(u2,v)) return false;
+            }
             if (Gp->edgeId[u][u2] >= 0){// remove from dom[u2] vertices which are not adjacent to v
                 for (j=dom[u2].nb-1; j>=0; j--){
                     v2 = dom[u2].val[j];
                     if (Gt->edgeId[v][v2]<0 || !isCompatible(Gp->edgeId[u][u2],Gt->edgeId[v][v2])){
+                        proofAssignElim(u, v, u2, v2, 0);
                         if (dom[u2].nb == 1 || !filterValue(u2,v2)){
                             if (FC) weight[Gp->edgeId[u][u2]] += 1;
                             else weight[u] += 1;
@@ -122,6 +131,7 @@ bool matchVertices(int nb, int* toBeMatched){
                 for (j=dom[u2].nb-1; j>=0; j--){
                     v2 = dom[u2].val[j];
                     if (Gp2[u][u2]>Gt2[v][v2]){
+                        proofAssignElim(u, v, u2, v2, proofPath2Pairwise(u, v, u2, v2));
                         if (dom[u2].nb==1 || !filterValue(u2,v2)){
                             if (!FC) weight[u] += 1;
                             return false;
@@ -155,7 +165,10 @@ bool assign(int u, int v){
     // remove all values but v from the domain of u
     removeAllValuesButOne(v, &(dom[u]));
     // update global matchings that support the global all different constraint
-    if (pmate[u]!=v && !augmentingPath(u,Gt->nbVertices)) return false;
+    if (pmate[u]!=v && !augmentingPath(u,Gt->nbVertices)){
+        proofAllDiffFail(u);
+        return false;
+    }
     return matchVertex(u);
 }
 
@@ -275,14 +288,21 @@ bool initDomains(){
                     lpmate[u][v] = (int*)malloc(sizeof(int)*Gp->nbAdj[u]);
                     memset(lpmate[u][v], -1, sizeof(int)*Gp->nbAdj[u]);
                 }
-                else dom[u].pos[v] = Gt->nbVertices;
+                else {
+                    dom[u].pos[v] = Gt->nbVertices;
+                    proofNDSElim(u, v);
+                }
             }
-            else dom[u].pos[v] = Gt->nbVertices;
+            else {
+                dom[u].pos[v] = Gt->nbVertices;
+                proofInitElim(u, v);
+            }
         }
         if (dom[u].nb==0) return 0; // the domain of u is empty
         dom[u].val = (int*)malloc(sizeof(int)*dom[u].nb);
         memcpy(dom[u].val, val, sizeof(int)*dom[u].nb);
     }
+    proofSetMatchable(); // before mark is reused
     // compute paths of length 2
     Gt2 = (int**)malloc(Gt->nbVertices*sizeof(int*));
     memset(mv,0,(Gp->maxDegree+1)*Gt->nbVertices*sizeof(int));
@@ -303,10 +323,12 @@ bool initDomains(){
             total = 0;
             for (j=Gp->maxDegree; (j && (total >=0)); j--) total += mv[v][j] - mu[j];
             if (total < 0){
+                proofPath2Domination(u, v);
                 if (dom[u].nb == 1) return false;
                 removeValue(v, &dom[u]);
             }
         }
+        proofPath2Done();
     }
     if (cliqueLevel == 0) return true;
     // compute cliques in Gp

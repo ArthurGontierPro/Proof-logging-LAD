@@ -89,6 +89,7 @@ bool checkLAD(int u, int v){
                     return true;
                 }
             }
+            proofLADFailSimple(u, v, u2);
             return false;
         }
         else{
@@ -100,6 +101,7 @@ bool checkLAD(int u, int v){
                     return true;
                 }
             }
+            proofLADFailSimple(u, v, u2);
             return false;
         }
     }
@@ -121,7 +123,10 @@ bool checkLAD(int u, int v){
     }
     if (fg == 0) return true;
     for (i=0; i<fg; i++){
-        if (!findSAP(free[i], u, v, Gt->nbVertices, llpmate, lltmate)) return false;
+        if (!findSAP(free[i], u, v, Gt->nbVertices, llpmate, lltmate)){
+            proofLADFail(u, v, free[i], lltmate);
+            return false;
+        }
     }
     for (i=0; i<Gp->nbAdj[u]; i++) lpmate[u][v][i]=llpmate[Gp->adj[u][i]];
     return true;

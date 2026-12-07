@@ -1,0 +1,26 @@
+# Cases for proof/prove_test.sh and proof/opb_test.sh, one per line:
+#   <pattern> <target> <ISO|NOTISO> <LAD options>
+# Files are <name>.lad in this directory.  Every case must be checked by VeriPB and
+# by cake_pb_iso with the expected answer.
+
+# Unsatisfiable: each one exercises one kind of reasoning
+patt3    tgt2     NOTISO  -f 0 -c 0 -n   # injectivity (3 vertices into 2)
+c4       c5       NOTISO  -f 0 -c 0 -n   # adjacency (a 4-cycle into a 5-cycle)
+nds_p    nds_t    NOTISO  -f 0 -c 0 -n   # neighbourhood degree sequences
+p2_p     p2_t     NOTISO  -f 0 -c 0 -n   # paths of length 2
+clean_p  clean_t  NOTISO  -f 0 -c 0 -n   # all-different (Regin)
+rf_p     rf_t     NOTISO  -f 0 -c 0 -n   # search
+sb_p     sb_t     NOTISO  -f 0 -c 0 -n   # size test before the search
+dup_c4   c5       NOTISO  -f 0 -c 0 -n   # c4 with repeated successors
+
+# Satisfiable
+p5_pattern  p5_target  ISO  -f 0 -c 0 -n
+patt_p3     path4      ISO  -f 0 -c 0 -n
+patt_p3     star       ISO  -f 0 -c 0 -n
+star        p5_target  ISO  -f 0 -c 0 -n
+patt3       patt_p3    ISO  -f 0 -c 0 -n   # isolated pattern vertices
+loop_p      loop_t     ISO  -f 0 -c 0 -n   # loops
+
+# Forward checking (-f 1)
+rf_p        rf_t       NOTISO  -f 1 -c 0 -n
+p5_pattern  p5_target  ISO     -f 1 -c 0 -n

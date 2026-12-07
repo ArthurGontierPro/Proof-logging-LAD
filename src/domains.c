@@ -239,7 +239,10 @@ bool initDomains(){
 	int val[Gt->nbVertices];
     int u, v, i, j, total;
     int mu[Gp->maxDegree+1];
-    int mv[Gt->nbVertices][Gp->maxDegree+1];
+    // mv, plabel, pelabel, tlabel and telabel are on the heap: as arrays on the stack
+    // they reach several MB on large graphs (e.g. LV g93) and overflow it.
+    // Like Gt2 and Gp2, they are not freed, as initDomains is called once.
+    int (*mv)[Gp->maxDegree+1] = malloc(Gt->nbVertices*(Gp->maxDegree+1)*sizeof(int));
     tmark++;
     // initialise mv[v][i] to the number of vertices adjacent to v and of degree i
     memset(mv,0,(Gp->maxDegree+1)*Gt->nbVertices*sizeof(int));
@@ -306,7 +309,9 @@ bool initDomains(){
     // for each vertex u, and each level l in [0,cliqueLevel[, plabel[l][u] = number of cliques of order l+3 that contain u
     // for each edge e, and each level l in [0,cliqueLevel[, pelabel[l][e] = number of cliques of order l+3 that contain e
     // for each level l in [0,cliqueLevel[, pnb[l] = number of cliques of order l+3
-    int plabel[cliqueLevel][Gp->nbVertices], pelabel[cliqueLevel][Gp->nbEdges], pnb[cliqueLevel], clique[2+cliqueLevel];
+    int pnb[cliqueLevel], clique[2+cliqueLevel];
+    int (*plabel)[Gp->nbVertices] = malloc(cliqueLevel*Gp->nbVertices*sizeof(int));
+    int (*pelabel)[Gp->nbEdges] = malloc(cliqueLevel*Gp->nbEdges*sizeof(int));
     for (i=0; i<cliqueLevel; i++){
         memset(plabel[i], 0, Gp->nbVertices*sizeof(int));
         memset(pelabel[i], 0, Gp->nbEdges*sizeof(int));
@@ -321,7 +326,9 @@ bool initDomains(){
         cliqueLevel = 0;
         return true;
     }
-    int tlabel[cliqueLevel][Gt->nbVertices], telabel[cliqueLevel][Gt->nbEdges], tnb[cliqueLevel];
+    int tnb[cliqueLevel];
+    int (*tlabel)[Gt->nbVertices] = malloc(cliqueLevel*Gt->nbVertices*sizeof(int));
+    int (*telabel)[Gt->nbEdges] = malloc(cliqueLevel*Gt->nbEdges*sizeof(int));
     // search for cliques in Gt
     for (i=0; i<cliqueLevel && pnb[i]>0; i++){
         memset(tlabel[i], 0, Gt->nbVertices*sizeof(int));

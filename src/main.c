@@ -347,7 +347,24 @@ void alarmHandler(int sigNum){
     printStats(true);
 }
 
+void growStack(char* argv[]){
+    // The search keeps arrays of size O(number of vertices) on the stack at every
+    // node, so on large graphs it overflows the usual 8 MB stack after a few dozen
+    // levels (e.g. LV g107 into g108).  The stack size of a running process cannot be
+    // raised, so restart the program with a larger one; if that fails, carry on.
+    struct rlimit rl;
+    rlim_t want = (rlim_t)1<<30;
+    if (getenv("LAD_STACK_GROWN") || getrlimit(RLIMIT_STACK, &rl)) return;
+    if (rl.rlim_cur == RLIM_INFINITY || rl.rlim_cur >= want) return;
+    if (rl.rlim_max != RLIM_INFINITY && rl.rlim_max < want) want = rl.rlim_max;
+    rl.rlim_cur = want;
+    if (setrlimit(RLIMIT_STACK, &rl)) return;
+    setenv("LAD_STACK_GROWN", "1", 1);
+    execv("/proc/self/exe", argv); // returns only on failure
+}
+
 int main(int argc, char* argv[]){
+    growStack(argv);
     // Initialise parameters with default values
     timeLimit = 100;       // Default: time limit set to 100 seconds
     verbose = 0;           // Default: non verbose execution

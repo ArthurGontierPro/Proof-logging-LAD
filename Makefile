@@ -1,4 +1,4 @@
-CFLAGS = -O3 -Wall -fstrict-aliasing -std=c99
+CFLAGS = -O3 -Wall -fstrict-aliasing -std=gnu99
 
 test:main
 	@echo

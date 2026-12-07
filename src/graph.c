@@ -48,7 +48,7 @@ Tgraph* createGraph(char* fileName){
     int time = 0;
 	for (i=0; i<graph->nbVertices; i++){
 		// read degree of vertex i
-		if ((fscanf(fd,"%d",&(graph->nbAdj[i])) != 1) || (graph->nbAdj[i] < 0) || (graph->nbAdj[i]>=graph->nbVertices) || (feof(fd))) {
+		if ((fscanf(fd,"%d",&(graph->nbAdj[i])) != 1) || (graph->nbAdj[i] < 0) || (graph->nbAdj[i]>graph->nbVertices) || (feof(fd))) {
 			printf("ERROR while reading input file %s: Vertex %d has an illegal number of successors (%d should be between 0 and %d)\n", 
 				   fileName, i, graph->nbAdj[i], graph->nbVertices);
 			exit(1);

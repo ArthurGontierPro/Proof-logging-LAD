@@ -267,7 +267,8 @@ void initGlobalVar(){
     seed(1);
     lastVal = (int*)malloc(Gp->nbVertices*sizeof(int));
     memset(lastVal, -1, Gp->nbVertices*sizeof(int));
-    p2 = (float*)malloc((Gt->maxDegree+1)*sizeof(float));
+    p2 = (float*)malloc((Gt->maxDegree+2)*sizeof(float));
+    p2[0] = 0.5; // a target vertex whose only neighbour is itself
     p2[1] = 1;
     for (int i=2; i<=Gt->maxDegree; i++) p2[i] = 2*p2[i-1];
 }

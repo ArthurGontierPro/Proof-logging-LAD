@@ -288,10 +288,14 @@ bool initDomains(){
     memset(mv,0,(Gp->maxDegree+1)*Gt->nbVertices*sizeof(int));
     for (v=0; v<Gt->nbVertices; v++){
         if (mark[v]==tmark && Gt->nbAdj[v]>0) computePaths2Gt(v, mv[v], Gt2);
+        else Gt2[v] = (mark[v]==tmark) ? (int*)calloc(Gt->nbVertices,sizeof(int)) : NULL; // a vertex with only a loop
     }
     Gp2 = (int**)malloc(Gp->nbVertices*sizeof(int*));
     for (u=0; u<Gp->nbVertices; u++){
-        if (Gp->nbAdj[u]==0) continue;
+        if (Gp->nbAdj[u]==0){ // isolated, or only a loop
+            Gp2[u] = (int*)calloc(Gp->nbVertices,sizeof(int));
+            continue;
+        }
         memset(mu,0,(Gp->maxDegree+1)*sizeof(int));
         computePaths2Gp(u, mu, Gp2);
         for (i=dom[u].nb-1; i>=0; i--){
